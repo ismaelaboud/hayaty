@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahlaam - A Starfield Tribute</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital@0;1&family=Dancing+Script:wght@400;600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --deep-space: #04070F;
+            --midnight-navy: #080E1A;
+            --nebula-purple: #1A0E2E;
+            --star-white: #F0EEF8;
+            --cosmic-gold: #D4AF60;
+            --aurora-pink: #C47FA0;
+            --teal-nebula: #4EC9B0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--deep-space);
+            color: var(--star-white);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--star-white);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--star-white), 0 0 20px var(--cosmic-gold);
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease;
+        }
+
+        .star-trail {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background: var(--star-white);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            animation: fadeOut 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+        }
+
+        /* Starfield Canvas */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* Base Section Styles */
+        section {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Section */
+        #hero {
+            background: radial-gradient(ellipse at top left, rgba(26, 14, 46, 0.3) 0%, transparent 50%),
+                        radial-gradient(ellipse at bottom right, rgba(78, 201, 176, 0.2) 0%, transparent 50%),
+                        var(--deep-space);
+            position: relative;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+        }
+
+        .hero-name {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 600;
+            color: var(--star-white);
+            text-shadow: 0 0 20px rgba(212, 175, 96, 0.3);
+            margin-bottom: 1rem;
+        }
+
+        .hero-name span {
+            display: inline-block;
+            opacity: 0;
+            animation: letterAppear 0.8s ease forwards;
+        }
+
+        @keyframes letterAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 2s forwards;
+            color: var(--cosmic-gold);
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .constellation-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--cosmic-gold);
+            border-radius: 50%;
+            animation: orbit 2s linear infinite;
+        }
+
+        .scroll-indicator::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px;
+            height: 6px;
+            background: var(--cosmic-gold);
+            border-radius: 50%;
+        }
+
+        @keyframes orbit {
+            to {
+                transform: translateX(-50%) rotate(360deg);
+            }
+        }
+
+        /* Constellation Gallery */
+        #gallery {
+            background: linear-gradient(135deg, var(--midnight-navy) 0%, var(--nebula-purple) 100%);
+            flex-direction: column;
+            padding: 4rem 2rem;
+        }
+
+        .gallery-title {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .gallery-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cosmic-gold), transparent);
+        }
+
+        .gallery-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            height: 600px;
+        }
+
+        .photo-circle {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .photo-circle:hover {
+            transform: scale(1.1);
+            filter: brightness(1.2);
+        }
+
+        .photo-circle .label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            color: var(--cosmic-gold);
+        }
+
+        .photo-circle:hover .label {
+            opacity: 1;
+        }
+
+        .camera-icon {
+            font-size: 2rem;
+            opacity: 0.7;
+        }
+
+        /* Nebula Feature */
+        #nebula {
+            background: radial-gradient(ellipse at center, rgba(26, 14, 46, 0.8) 0%, var(--deep-space) 70%);
+            animation: nebulaPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes nebulaPulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .nebula-content {
+            text-align: center;
+            position: relative;
+        }
+
+        .nebula-photo {
+            width: 60vmin;
+            height: 60vmin;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--aurora-pink), var(--teal-nebula));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 50px var(--cosmic-gold);
+        }
+
+        .nebula-photo::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px solid var(--cosmic-gold);
+            border-radius: 50%;
+            animation: rotateRing 20s linear infinite;
+        }
+
+        @keyframes rotateRing {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .orbit-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--star-white);
+            border-radius: 50%;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .nebula-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            margin-top: 3rem;
+            color: var(--star-white);
+            opacity: 0.9;
+        }
+
+        /* Star Map Timeline */
+        #timeline {
+            background: var(--midnight-navy);
+            flex-direction: column;
+            padding: 4rem 2rem;
+            overflow: hidden;
+        }
+
+        .timeline-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: repeating-linear-gradient(
+                to bottom,
+                var(--cosmic-gold) 0px,
+                var(--cosmic-gold) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            transform: translateX(-50%);
+        }
+
+        .timeline-node {
+            position: relative;
+            margin: 3rem 0;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.6s ease;
+        }
+
+        .timeline-node.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .timeline-node:nth-child(even) .timeline-content {
+            left: 50%;
+            padding-left: 3rem;
+        }
+
+        .timeline-node:nth-child(odd) .timeline-content {
+            right: 50%;
+            padding-right: 3rem;
+            text-align: right;
+        }
+
+        .timeline-content {
+            position: relative;
+            width: 50%;
+        }
+
+        .timeline-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal-nebula), var(--aurora-pink));
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timeline-date {
+            font-family: 'Cinzel', serif;
+            color: var(--cosmic-gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-caption {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .timeline-star {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: var(--cosmic-gold);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--cosmic-gold);
+        }
+
+        /* Message Section */
+        #message {
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(196, 127, 160, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(78, 201, 176, 0.1) 0%, transparent 50%),
+                var(--deep-space);
+            padding: 4rem 2rem;
+        }
+
+        .message-card {
+            background: rgba(8, 14, 26, 0.6);
+            border: 1px solid rgba(212, 175, 96, 0.3);
+            border-radius: 10px;
+            padding: 3rem;
+            max-width: 600px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(212, 175, 96, 0.1);
+        }
+
+        .message-content {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: var(--star-white);
+            text-align: center;
+        }
+
+        .corner-star {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            color: var(--cosmic-gold);
+            opacity: 0.6;
+        }
+
+        .corner-star.top-left {
+            top: 10px;
+            left: 10px;
+        }
+
+        .corner-star.top-right {
+            top: 10px;
+            right: 10px;
+            transform: rotate(90deg);
+        }
+
+        .corner-star.bottom-left {
+            bottom: 10px;
+            left: 10px;
+            transform: rotate(270deg);
+        }
+
+        .corner-star.bottom-right {
+            bottom: 10px;
+            right: 10px;
+            transform: rotate(180deg);
+        }
+
+        /* Footer */
+        #footer {
+            background: var(--deep-space);
+            flex-direction: column;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .footer-name {
+            font-family: 'Cinzel', serif;
+            font-size: 4rem;
+            opacity: 0.1;
+            margin-bottom: 2rem;
+        }
+
+        .footer-line {
+            width: 100px;
+            height: 1px;
+            background: var(--cosmic-gold);
+            margin: 2rem auto;
+        }
+
+        .footer-text {
+            font-size: 0.9rem;
+            opacity: 0.6;
+            margin-bottom: 2rem;
+        }
+
+        .blinking-star {
+            width: 4px;
+            height: 4px;
+            background: var(--cosmic-gold);
+            border-radius: 50%;
+            margin: 0 auto;
+            animation: blink 3s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-name {
+                font-size: 3rem;
+            }
+            
+            .gallery-container {
+                height: 800px;
+            }
+            
+            .timeline-node:nth-child(even) .timeline-content,
+            .timeline-node:nth-child(odd) .timeline-content {
+                left: 0;
+                right: 0;
+                width: 100%;
+                padding: 0 0 0 3rem;
+                text-align: left;
+            }
+            
+            .timeline-line {
+                left: 20px;
+            }
+            
+            .timeline-star {
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+
+    <!-- Starfield Canvas -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Hero Section -->
+    <section id="hero">
+        <svg class="constellation-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <!-- Constellation lines will be drawn here -->
+        </svg>
+        <div class="hero-content">
+            <h1 class="hero-name">
+                <span style="animation-delay: 0s">A</span>
+                <span style="animation-delay: 0.1s">h</span>
+                <span style="animation-delay: 0.2s">l</span>
+                <span style="animation-delay: 0.3s">a</span>
+                <span style="animation-delay: 0.4s">a</span>
+                <span style="animation-delay: 0.5s">m</span>
+            </h1>
+            <p class="hero-subtitle">Born from starlight</p>
+        </div>
+        <div class="scroll-indicator"></div>
+    </section>
+
+    <!-- Constellation Gallery -->
+    <section id="gallery">
+        <h2 class="gallery-title">Her Universe</h2>
+        <div class="gallery-container">
+            <!-- Photo circles will be positioned here -->
+            <div class="photo-circle" style="width: 120px; height: 120px; top: 10%; left: 15%; background: linear-gradient(135deg, #D4AF60, #C47FA0); box-shadow: 0 0 30px #D4AF60;">
+                <span class="camera-icon">📷</span>
+                <span class="label">Chapter I</span>
+            </div>
+            <!-- PHOTO 1: Replace this element's background or src with Ahlaam's photo -->
+            
+            <div class="photo-circle" style="width: 180px; height: 180px; top: 20%; right: 20%; background: linear-gradient(135deg, #4EC9B0, #1A0E2E); box-shadow: 0 0 40px #4EC9B0;">
+                <span class="camera-icon">📷</span>
+                <span class="label">Chapter II</span>
+            </div>
+            <!-- PHOTO 2: Replace this element's background or src with Ahlaam's photo -->
+            
+            <div class="photo-circle" style="width: 240px; height: 240px; bottom: 30%; left: 10%; background: linear-gradient(135deg, #C47FA0, #D4AF60); box-shadow: 0 0 50px #C47FA0;">
+                <span class="camera-icon">📷</span>
+                <span class="label">Chapter III</span>
+            </div>
+            <!-- PHOTO 3: Replace this element's background or src with Ahlaam's photo -->
+            
+            <div class="photo-circle" style="width: 160px; height: 160px; top: 50%; right: 10%; background: linear-gradient(135deg, #D4AF60, #4EC9B0); box-shadow: 0 0 35px #D4AF60;">
+                <span class="camera-icon">📷</span>
+                <span class="label">Chapter IV</span>
+            </div>
+            <!-- PHOTO 4: Replace this element's background or src with Ahlaam's photo -->
+            
+            <div class="photo-circle" style="width: 200px; height: 200px; bottom: 10%; right: 30%; background: linear-gradient(135deg, #1A0E2E, #C47FA0); box-shadow: 0 0 45px #4EC9B0;">
+                <span class="camera-icon">📷</span>
+                <span class="label">Chapter V</span>
+            </div>
+            <!-- PHOTO 5: Replace this element's background or src with Ahlaam's photo -->
+            
+            <div class="photo-circle" style="width: 140px; height: 140px; top: 60%; left: 40%; background: linear-gradient(135deg, #4EC9B0, #D4AF60); box-shadow: 0 0 32px #C47FA0;">
+                <span class="camera-icon">📷</span>
+                <span class="label">Chapter VI</span>
+            </div>
+            <!-- PHOTO 6: Replace this element's background or src with Ahlaam's photo -->
+        </div>
+    </section>
+
+    <!-- Nebula Feature -->
+    <section id="nebula">
+        <div class="nebula-content">
+            <div class="nebula-photo">
+                <span class="camera-icon" style="font-size: 4rem; color: white;">📷</span>
+                <!-- PHOTO 7: Replace this element's background or src with Ahlaam's photo -->
+                <div class="orbit-particle" style="animation: orbit1 8s linear infinite;"></div>
+                <div class="orbit-particle" style="animation: orbit2 12s linear infinite;"></div>
+                <div class="orbit-particle" style="animation: orbit3 10s linear infinite;"></div>
+                <div class="orbit-particle" style="animation: orbit4 15s linear infinite;"></div>
+            </div>
+            <p class="nebula-quote">"In the infinite cosmos of existence, some stars are destined to shine brighter than others"</p>
+        </div>
+    </section>
+
+    <!-- Star Map Timeline -->
+    <section id="timeline">
+        <h2 class="gallery-title">Journey Through Stars</h2>
+        <div class="timeline-container">
+            <div class="timeline-line"></div>
+            
+            <div class="timeline-node">
+                <div class="timeline-content">
+                    <div class="timeline-photo">
+                        <span class="camera-icon">📷</span>
+                    </div>
+                    <!-- PHOTO 8: Replace this element's background or src with Ahlaam's photo -->
+                    <div class="timeline-date">The Beginning</div>
+                    <div class="timeline-caption">Where the journey started</div>
+                </div>
+                <div class="timeline-star"></div>
+            </div>
+            
+            <div class="timeline-node">
+                <div class="timeline-content">
+                    <div class="timeline-photo">
+                        <span class="camera-icon">📷</span>
+                    </div>
+                    <!-- PHOTO 9: Replace this element's background or src with Ahlaam's photo -->
+                    <div class="timeline-date">First Light</div>
+                    <div class="timeline-caption">Moments that defined us</div>
+                </div>
+                <div class="timeline-star"></div>
+            </div>
+            
+            <div class="timeline-node">
+                <div class="timeline-content">
+                    <div class="timeline-photo">
+                        <span class="camera-icon">📷</span>
+                    </div>
+                    <!-- PHOTO 10: Replace this element's background or src with Ahlaam's photo -->
+                    <div class="timeline-date">Constellation</div>
+                    <div class="timeline-caption">Stars aligning in perfect harmony</div>
+                </div>
+                <div class="timeline-star"></div>
+            </div>
+            
+            <div class="timeline-node">
+                <div class="timeline-content">
+                    <div class="timeline-photo">
+                        <span class="camera-icon">📷</span>
+                    </div>
+                    <!-- PHOTO 11: Replace this element's background or src with Ahlaam's photo -->
+                    <div class="timeline-date">Nebula Dreams</div>
+                    <div class="timeline-caption">Where colors dance and memories bloom</div>
+                </div>
+                <div class="timeline-star"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Message Section -->
+    <section id="message">
+        <div class="message-card">
+            <div class="corner-star top-left">✦</div>
+            <div class="corner-star top-right">✦</div>
+            <div class="corner-star bottom-left">✦</div>
+            <div class="corner-star bottom-right">✦</div>
+            <div class="message-content">
+                <!-- MESSAGE: Replace this text with a heartfelt message for Ahlaam -->
+                To the one who moves like stardust across the night sky, 
+                your presence illuminates the darkest corners of the universe. 
+                Every moment with you feels like catching a falling star - 
+                rare, beautiful, and eternally memorable. 
+                You are not just in this universe; you are the universe itself, 
+                arranged in the most perfect constellation.
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <section id="footer">
+        <div class="footer-name">Ahlaam</div>
+        <div class="footer-line"></div>
+        <div class="footer-text">Made with love · 2025</div>
+        <div class="blinking-star"></div>
+    </section>
+
+    <style>
+        /* Orbit animations for nebula particles */
+        @keyframes orbit1 {
+            from { transform: rotate(0deg) translateX(150px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(150px) rotate(-360deg); }
+        }
+        
+        @keyframes orbit2 {
+            from { transform: rotate(0deg) translateX(180px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(180px) rotate(-360deg); }
+        }
+        
+        @keyframes orbit3 {
+            from { transform: rotate(0deg) translateX(120px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(120px) rotate(-360deg); }
+        }
+        
+        @keyframes orbit4 {
+            from { transform: rotate(0deg) translateX(200px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(200px) rotate(-360deg); }
+        }
+    </style>
+
+    <script>
+        // StarField Particle System
+        class StarField {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.mouseX = 0;
+                this.mouseY = 0;
+                this.init();
+                this.animate();
+                
+                window.addEventListener('resize', () => this.init());
+                window.addEventListener('mousemove', (e) => {
+                    this.mouseX = e.clientX;
+                    this.mouseY = e.clientY;
+                });
+            }
+            
+            init() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+                this.particles = [];
+                
+                for (let i = 0; i < 250; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        radius: Math.random() * 2 + 0.5,
+                        speed: Math.random() * 0.3 + 0.05,
+                        opacity: Math.random() * 0.7 + 0.3,
+                        twinklePhase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+            
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                const time = Date.now() * 0.001;
+                
+                this.particles.forEach(particle => {
+                    // Movement
+                    particle.y += particle.speed;
+                    if (particle.y > this.canvas.height) {
+                        particle.y = -10;
+                        particle.x = Math.random() * this.canvas.width;
+                    }
+                    
+                    // Mouse repulsion
+                    const dx = particle.x - this.mouseX;
+                    const dy = particle.y - this.mouseY;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 80) {
+                        const force = (80 - distance) / 80;
+                        particle.x += dx * force * 0.02;
+                        particle.y += dy * force * 0.02;
+                    }
+                    
+                    // Twinkle effect
+                    const twinkle = Math.sin(time + particle.twinklePhase) * 0.3 + 0.7;
+                    const finalOpacity = particle.opacity * twinkle;
+                    
+                    // Draw particle
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `rgba(240, 238, 248, ${finalOpacity})`;
+                    this.ctx.fill();
+                });
+                
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        // Custom Cursor
+        class CustomCursor {
+            constructor() {
+                this.cursor = document.getElementById('cursor');
+                this.init();
+            }
+            
+            init() {
+                document.addEventListener('mousemove', (e) => {
+                    this.cursor.style.left = e.clientX + 'px';
+                    this.cursor.style.top = e.clientY + 'px';
+                    this.createStarTrail(e.clientX, e.clientY);
+                });
+                
+                document.addEventListener('mousedown', () => {
+                    this.cursor.style.transform = 'scale(0.8)';
+                });
+                
+                document.addEventListener('mouseup', () => {
+                    this.cursor.style.transform = 'scale(1)';
+                });
+            }
+            
+            createStarTrail(x, y) {
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        const trail = document.createElement('div');
+                        trail.className = 'star-trail';
+                        trail.style.left = (x + Math.random() * 20 - 10) + 'px';
+                        trail.style.top = (y + Math.random() * 20 - 10) + 'px';
+                        document.body.appendChild(trail);
+                        
+                        setTimeout(() => trail.remove(), 600);
+                    }, i * 50);
+                }
+            }
+        }
+
+        // Intersection Observer for scroll animations
+        class ScrollAnimations {
+            constructor() {
+                this.init();
+            }
+            
+            init() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            
+                            // Special animation for timeline nodes
+                            if (entry.target.classList.contains('timeline-node')) {
+                                setTimeout(() => {
+                                    entry.target.style.transform = 'scale(1)';
+                                }, 100);
+                            }
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                // Observe all sections
+                document.querySelectorAll('section').forEach(section => {
+                    observer.observe(section);
+                });
+                
+                // Observe timeline nodes
+                document.querySelectorAll('.timeline-node').forEach(node => {
+                    observer.observe(node);
+                });
+            }
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('starfield');
+            new StarField(canvas);
+            new CustomCursor();
+            new ScrollAnimations();
+            
+            // Add some initial animation to the hero section
+            setTimeout(() => {
+                document.getElementById('hero').classList.add('visible');
+            }, 100);
+        });
+    </script>
+</body>
+</html>
